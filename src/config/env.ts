@@ -14,9 +14,22 @@ const isPlaceholderUrl =
 const isPlaceholderKey =
   !rawSupabaseAnonKey || rawSupabaseAnonKey === 'your-supabase-anon-key';
 
+function normalizeSupabaseUrl(url: string): string {
+  if (!url || !url.startsWith('http')) {
+    return url;
+  }
+  try {
+    return new URL(url).origin;
+  } catch {
+    return url.replace(/\/+$/, '');
+  }
+}
+
+const normalizedSupabaseUrl = normalizeSupabaseUrl(rawSupabaseUrl);
+
 export const env = {
   allowedDomain: rawAllowedDomain.replace(/^@/, ''),
-  supabaseUrl: rawSupabaseUrl,
+  supabaseUrl: normalizedSupabaseUrl,
   supabaseAnonKey: rawSupabaseAnonKey,
   isSupabaseConfigured: !isPlaceholderUrl && !isPlaceholderKey,
   adminEmails: rawAdminEmails
