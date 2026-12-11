@@ -225,10 +225,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const params = parseAuthParamsFromUrl(url);
 
         if (params.error) {
-          const description = decodeURIComponent(params.error_description || params.error);
+          const description = params.error_description || params.error;
+          const lowerDesc = description.toLowerCase();
           if (
-            description.toLowerCase().includes('access restricted') ||
-            description.toLowerCase().includes('domain')
+            lowerDesc.includes('access restricted') ||
+            lowerDesc.includes('domain') ||
+            lowerDesc.includes('database error saving new user')
           ) {
             await rejectUnauthorizedSession(DOMAIN_RESTRICTION_ERROR);
           } else {
@@ -242,7 +244,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             params.code
           );
           if (exchangeError) {
-            if (exchangeError.message.toLowerCase().includes('access restricted')) {
+            const lowerMsg = exchangeError.message.toLowerCase();
+            if (
+              lowerMsg.includes('access restricted') ||
+              lowerMsg.includes('database error saving new user')
+            ) {
               await rejectUnauthorizedSession(DOMAIN_RESTRICTION_ERROR);
             } else {
               setError(exchangeError.message);

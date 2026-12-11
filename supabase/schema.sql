@@ -64,6 +64,16 @@ create policy "Admins can read all domain profiles"
     )
   );
 
+drop policy if exists "Domain users can insert own profile" on public.profiles;
+create policy "Domain users can insert own profile"
+  on public.profiles
+  for insert
+  to authenticated
+  with check (
+    auth.uid() = id
+    and public.is_allowed_hbplus_email(auth.jwt() ->> 'email')
+  );
+
 drop policy if exists "Domain users can update own non-role fields" on public.profiles;
 create policy "Domain users can update own non-role fields"
   on public.profiles

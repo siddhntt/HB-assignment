@@ -92,25 +92,18 @@ function AdminContent() {
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.container}>
           <View style={styles.titleBlock}>
-            <View style={styles.adminPill}>
-              <Ionicons name="shield-checkmark" size={14} color={colors.accentBlue} />
-              <Text style={styles.adminPillText}>RBAC Protected Route - Admin Only</Text>
-            </View>
-            <Text style={styles.pageTitle}>Admin Security & User Directory</Text>
-            <Text style={styles.pageSubtitle}>
-              Verified @hbplus.fit accounts persisted in PostgreSQL with Row Level Security.
-            </Text>
+            <Text style={styles.pageTitle}>Admin Console</Text>
+            <Text style={styles.pageSubtitle}>Verified @hbplus.fit directory</Text>
           </View>
 
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Domain Member Directory</Text>
             {loading ? (
               <View style={styles.loadingRow}>
                 <ActivityIndicator size="small" color={colors.brandPrimary} />
-                <Text style={styles.loadingText}>Loading directory...</Text>
+                <Text style={styles.loadingText}>Loading users...</Text>
               </View>
             ) : (
-              <View style={styles.list}>
+              <View>
                 {directory.map((member, index) => (
                   <View
                     key={member.id}
@@ -154,7 +147,7 @@ const styles = StyleSheet.create({
   },
   headerInner: {
     width: '100%',
-    maxWidth: 1000,
+    maxWidth: 680,
     alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
@@ -181,39 +174,23 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: spacing.lg,
+    paddingTop: spacing.xxl,
   },
   container: {
     width: '100%',
-    maxWidth: 1000,
+    maxWidth: 680,
     alignSelf: 'center',
-    gap: spacing.xl,
+    gap: spacing.lg,
   },
   titleBlock: {
-    gap: spacing.xs,
-  },
-  adminPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    alignSelf: 'flex-start',
-    backgroundColor: colors.accentBlueSoft,
-    borderColor: '#BFDBFE',
-    borderWidth: 1,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 4,
-    borderRadius: radii.full,
-    marginBottom: spacing.xs,
-  },
-  adminPillText: {
-    ...typography.micro,
-    color: colors.accentBlue,
+    gap: 2,
   },
   pageTitle: {
     ...typography.title,
     color: colors.inkPrimary,
   },
   pageSubtitle: {
-    ...typography.body,
+    ...typography.caption,
     color: colors.inkSecondary,
   },
   card: {
@@ -221,25 +198,18 @@ const styles = StyleSheet.create({
     borderRadius: radii.lg,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: spacing.xl,
-    gap: spacing.md,
-  },
-  cardTitle: {
-    ...typography.subtitle,
-    color: colors.inkPrimary,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.sm,
   },
   loadingRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    paddingVertical: spacing.md,
+    paddingVertical: spacing.lg,
   },
   loadingText: {
     ...typography.caption,
     color: colors.inkSecondary,
-  },
-  list: {
-    gap: 0,
   },
   memberRow: {
     flexDirection: 'row',

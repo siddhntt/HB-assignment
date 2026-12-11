@@ -5,7 +5,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  useWindowDimensions,
   View,
 } from 'react-native';
 import { router } from 'expo-router';
@@ -31,11 +30,11 @@ function getInitials(name: string): string {
 
 function formatExpiration(expiresAtMs: number | null): string {
   if (!expiresAtMs) {
-    return 'Auto-refresh active';
+    return 'Active';
   }
   const diffMinutes = Math.max(0, Math.round((expiresAtMs - Date.now()) / 60000));
   if (diffMinutes < 60) {
-    return `${diffMinutes} min remaining`;
+    return `${diffMinutes}m remaining`;
   }
   const hours = Math.floor(diffMinutes / 60);
   const mins = diffMinutes % 60;
@@ -43,9 +42,7 @@ function formatExpiration(expiresAtMs: number | null): string {
 }
 
 function DashboardContent() {
-  const { user, sessionExpiresAt, isDemoSession, isAuthenticating, signOut } = useAuth();
-  const { width } = useWindowDimensions();
-  const isWide = width >= 860;
+  const { user, sessionExpiresAt, isAuthenticating, signOut } = useAuth();
 
   if (!user) {
     return null;
@@ -55,153 +52,86 @@ function DashboardContent() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      {/* Top Navigation Bar */}
       <View style={styles.header}>
         <View style={styles.headerInner}>
           <BrandLogo compact />
 
-          <View style={styles.headerActions}>
-            {isWide ? (
-              <View style={styles.userPill}>
-                <View style={styles.avatar}>
-                  <Text style={styles.avatarText}>{getInitials(user.fullName)}</Text>
-                </View>
-                <Text style={styles.userEmail} numberOfLines={1}>
-                  {user.email}
-                </Text>
-                <RoleBadge role={user.role} />
-              </View>
-            ) : null}
-
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Logout"
-              disabled={isAuthenticating}
-              onPress={() => void signOut()}
-              style={({ pressed }) => [
-                styles.logoutButton,
-                pressed && styles.pressed,
-                isAuthenticating && styles.disabled,
-              ]}
-            >
-              {isAuthenticating ? (
-                <ActivityIndicator size="small" color={colors.error} />
-              ) : (
-                <>
-                  <Ionicons name="log-out-outline" size={16} color={colors.error} />
-                  <Text style={styles.logoutText}>Logout</Text>
-                </>
-              )}
-            </Pressable>
-          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Logout"
+            disabled={isAuthenticating}
+            onPress={() => void signOut()}
+            style={({ pressed }) => [
+              styles.logoutButton,
+              pressed && styles.pressed,
+              isAuthenticating && styles.disabled,
+            ]}
+          >
+            {isAuthenticating ? (
+              <ActivityIndicator size="small" color={colors.error} />
+            ) : (
+              <>
+                <Ionicons name="log-out-outline" size={16} color={colors.error} />
+                <Text style={styles.logoutText}>Logout</Text>
+              </>
+            )}
+          </Pressable>
         </View>
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.container}>
-          {/* Welcome Hero Card */}
-          <View style={styles.heroCard}>
-            <View style={styles.heroTopRow}>
-              <View style={styles.heroIdentity}>
-                <View style={styles.avatarLarge}>
-                  <Text style={styles.avatarLargeText}>{getInitials(user.fullName)}</Text>
-                </View>
-                <View style={styles.heroTextBlock}>
-                  <View style={styles.badgeRow}>
-                    <RoleBadge role={user.role} />
-                    <View style={styles.verifiedBadge}>
-                      <Ionicons name="checkmark-circle" size={14} color={colors.brandPrimaryDark} />
-                      <Text style={styles.verifiedText}>@{env.allowedDomain} Verified</Text>
-                    </View>
-                    {isDemoSession ? (
-                      <View style={styles.sandboxBadge}>
-                        <Text style={styles.sandboxBadgeText}>SANDBOX MODE</Text>
-                      </View>
-                    ) : null}
-                  </View>
-                  <Text style={styles.welcomeTitle}>Welcome, {user.fullName}</Text>
-                  <Text style={styles.welcomeSubtitle}>
-                    Signed in as {user.email} via {user.provider}
-                  </Text>
-                </View>
+          {/* User Identity Card */}
+          <View style={styles.card}>
+            <View style={styles.profileRow}>
+              <View style={styles.avatar}>
+                <Text style={styles.avatarText}>{getInitials(user.fullName)}</Text>
               </View>
 
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => router.push('/admin')}
-                style={({ pressed }) => [
-                  styles.adminCta,
-                  !isAdmin && styles.adminCtaRestricted,
-                  pressed && styles.pressed,
-                ]}
-              >
-                <Ionicons
-                  name={isAdmin ? 'shield-checkmark-outline' : 'lock-closed-outline'}
-                  size={16}
-                  color={isAdmin ? colors.white : colors.inkSecondary}
-                />
-                <Text style={[styles.adminCtaText, !isAdmin && styles.adminCtaTextRestricted]}>
-                  {isAdmin ? 'Open Admin Console' : 'Admin Console (Restricted)'}
-                </Text>
-              </Pressable>
+              <View style={styles.profileMeta}>
+                <View style={styles.badgeRow}>
+                  <RoleBadge role={user.role} />
+                  <Text style={styles.domainTag}>@{env.allowedDomain}</Text>
+                </View>
+                <Text style={styles.name}>{user.fullName}</Text>
+                <Text style={styles.email}>{user.email}</Text>
+              </View>
             </View>
           </View>
 
-          {/* Metrics / Session Status Grid */}
-          <View style={[styles.grid, isWide && styles.gridWide]}>
-            <View style={[styles.metricCard, isWide && styles.metricCardWide]}>
-              <View style={styles.metricHeader}>
-                <Ionicons name="globe-outline" size={18} color={colors.brandPrimaryDark} />
-                <Text style={styles.metricLabel}>Domain Verification</Text>
-              </View>
-              <Text style={styles.metricValue}>@{env.allowedDomain}</Text>
-              <Text style={styles.metricCaption}>
-                Strict exact-domain validation passed on login & session restore.
-              </Text>
-            </View>
-
-            <View style={[styles.metricCard, isWide && styles.metricCardWide]}>
-              <View style={styles.metricHeader}>
-                <Ionicons name="person-circle-outline" size={18} color={colors.accentBlue} />
-                <Text style={styles.metricLabel}>Role-Based Access</Text>
-              </View>
-              <Text style={styles.metricValue}>
-                {isAdmin ? 'Administrator' : 'Standard Member'}
-              </Text>
-              <Text style={styles.metricCaption}>
-                {isAdmin
-                  ? 'Full access to Dashboard, User Directory, and Security Audit routes.'
-                  : 'Standard workspace access. Admin-only routes are enforced by RBAC.'}
-              </Text>
-            </View>
-
-            <View style={[styles.metricCard, isWide && styles.metricCardWide]}>
-              <View style={styles.metricHeader}>
-                <Ionicons name="key-outline" size={18} color={colors.inkPrimary} />
-                <Text style={styles.metricLabel}>Session Token</Text>
-              </View>
-              <Text style={styles.metricValue}>{formatExpiration(sessionExpiresAt)}</Text>
-              <Text style={styles.metricCaption}>
-                Protected route guard active. Direct unauthenticated access redirects to /login.
-              </Text>
-            </View>
+          {/* Compact Session Info Card */}
+          <View style={styles.card}>
+            <DetailRow label="Access Role" value={isAdmin ? 'Admin' : 'Member'} />
+            <DetailRow label="Provider" value={user.provider} />
+            <DetailRow label="Session" value={formatExpiration(sessionExpiresAt)} isLast />
           </View>
 
-          {/* Account & Access Details */}
-          <View style={styles.sectionCard}>
-            <Text style={styles.sectionTitle}>Authenticated Session Details</Text>
-            <View style={styles.detailList}>
-              <DetailRow label="User ID" value={user.id} />
-              <DetailRow label="Corporate Email" value={user.email} />
-              <DetailRow label="Assigned Role" value={user.role.toUpperCase()} />
-              <DetailRow label="Auth Provider" value={user.provider} />
-              <DetailRow
-                label="Last Verified"
-                value={new Date(user.lastLoginAt).toLocaleString()}
-                isLast
+          {/* Role-Based Route Action */}
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/admin')}
+            style={({ pressed }) => [
+              styles.actionButton,
+              !isAdmin && styles.actionButtonMuted,
+              pressed && styles.pressed,
+            ]}
+          >
+            <View style={styles.actionLeft}>
+              <Ionicons
+                name={isAdmin ? 'shield-checkmark-outline' : 'lock-closed-outline'}
+                size={18}
+                color={isAdmin ? colors.white : colors.inkSecondary}
               />
+              <Text style={[styles.actionText, !isAdmin && styles.actionTextMuted]}>
+                {isAdmin ? 'Open Admin Console' : 'Admin Console (Restricted)'}
+              </Text>
             </View>
-          </View>
+            <Ionicons
+              name="chevron-forward"
+              size={16}
+              color={isAdmin ? colors.white : colors.inkMuted}
+            />
+          </Pressable>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -220,9 +150,7 @@ function DetailRow({
   return (
     <View style={[styles.detailRow, !isLast && styles.detailRowBorder]}>
       <Text style={styles.detailLabel}>{label}</Text>
-      <Text style={styles.detailValue} selectable>
-        {value}
-      </Text>
+      <Text style={styles.detailValue}>{value}</Text>
     </View>
   );
 }
@@ -249,45 +177,11 @@ const styles = StyleSheet.create({
   },
   headerInner: {
     width: '100%',
-    maxWidth: 1120,
+    maxWidth: 680,
     alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: spacing.md,
-  },
-  headerActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  userPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    backgroundColor: colors.surfaceMuted,
-    paddingVertical: 6,
-    paddingHorizontal: spacing.md,
-    borderRadius: radii.full,
-    maxWidth: 360,
-  },
-  avatar: {
-    width: 26,
-    height: 26,
-    borderRadius: radii.full,
-    backgroundColor: colors.inkPrimary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: colors.white,
-  },
-  userEmail: {
-    ...typography.caption,
-    color: colors.inkPrimary,
-    flexShrink: 1,
   },
   logoutButton: {
     flexDirection: 'row',
@@ -313,38 +207,29 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: spacing.lg,
-    paddingBottom: spacing.xxxl,
+    paddingTop: spacing.xxl,
   },
   container: {
     width: '100%',
-    maxWidth: 1120,
+    maxWidth: 680,
     alignSelf: 'center',
-    gap: spacing.xl,
+    gap: spacing.lg,
   },
-  heroCard: {
+  card: {
     backgroundColor: colors.surface,
-    borderRadius: radii.xl,
+    borderRadius: radii.lg,
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing.xl,
   },
-  heroTopRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.lg,
-  },
-  heroIdentity: {
+  profileRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.lg,
-    flex: 1,
-    minWidth: 260,
   },
-  avatarLarge: {
-    width: 58,
-    height: 58,
+  avatar: {
+    width: 56,
+    height: 56,
     borderRadius: radii.full,
     backgroundColor: colors.inkPrimary,
     alignItems: 'center',
@@ -352,132 +237,38 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: colors.brandPrimary,
   },
-  avatarLargeText: {
-    fontSize: 20,
+  avatarText: {
+    fontSize: 18,
     fontWeight: '800',
     color: colors.brandPrimarySoft,
   },
-  heroTextBlock: {
+  profileMeta: {
     flex: 1,
-    gap: 4,
+    gap: 3,
   },
   badgeRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     alignItems: 'center',
     gap: spacing.sm,
     marginBottom: 2,
   },
-  verifiedBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 3,
-    borderRadius: radii.full,
-    backgroundColor: colors.brandPrimarySoft,
-  },
-  verifiedText: {
-    ...typography.micro,
+  domainTag: {
+    ...typography.caption,
     color: colors.brandPrimaryDark,
+    fontWeight: '600',
   },
-  sandboxBadge: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 3,
-    borderRadius: radii.full,
-    backgroundColor: colors.accentAmberSoft,
-    borderWidth: 1,
-    borderColor: colors.accentAmberBorder,
-  },
-  sandboxBadgeText: {
-    ...typography.micro,
-    color: colors.accentAmber,
-  },
-  welcomeTitle: {
+  name: {
     ...typography.title,
     color: colors.inkPrimary,
   },
-  welcomeSubtitle: {
+  email: {
     ...typography.body,
     color: colors.inkSecondary,
   },
-  adminCta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    backgroundColor: colors.inkPrimary,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.lg,
-    borderRadius: radii.md,
-  },
-  adminCtaRestricted: {
-    backgroundColor: colors.surfaceMuted,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  adminCtaText: {
-    ...typography.caption,
-    color: colors.white,
-    fontWeight: '700',
-  },
-  adminCtaTextRestricted: {
-    color: colors.inkSecondary,
-  },
-  grid: {
-    gap: spacing.lg,
-  },
-  gridWide: {
-    flexDirection: 'row',
-  },
-  metricCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.xl,
-    gap: spacing.sm,
-  },
-  metricCardWide: {
-    flex: 1,
-  },
-  metricHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  metricLabel: {
-    ...typography.caption,
-    color: colors.inkMuted,
-    fontWeight: '600',
-  },
-  metricValue: {
-    ...typography.title,
-    color: colors.inkPrimary,
-  },
-  metricCaption: {
-    ...typography.caption,
-    color: colors.inkSecondary,
-  },
-  sectionCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.xl,
-    gap: spacing.md,
-  },
-  sectionTitle: {
-    ...typography.subtitle,
-    color: colors.inkPrimary,
-  },
-  detailList: {
-    gap: 0,
-  },
   detailRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     justifyContent: 'space-between',
-    gap: spacing.sm,
+    alignItems: 'center',
     paddingVertical: spacing.md,
   },
   detailRowBorder: {
@@ -493,5 +284,32 @@ const styles = StyleSheet.create({
     ...typography.caption,
     color: colors.inkPrimary,
     fontWeight: '600',
+  },
+  actionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: colors.inkPrimary,
+    borderRadius: radii.lg,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.lg,
+  },
+  actionButtonMuted: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  actionLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  actionText: {
+    ...typography.caption,
+    color: colors.white,
+    fontWeight: '700',
+  },
+  actionTextMuted: {
+    color: colors.inkSecondary,
   },
 });
